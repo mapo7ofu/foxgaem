@@ -1,0 +1,53 @@
+[gd_scene format=3 uid="uid://b20ip1531ax6m"]
+
+[ext_resource type="Texture2D" uid="uid://chqhnbtqqoa84" path="res://assets/visuals/prop_sheet.png" id="1_hcg7a"]
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_8jpek"]
+texture = ExtResource("1_hcg7a")
+0:0/0 = 0
+0:0/0/z_index = 42
+0:0/0/y_sort_origin = -8
+1:0/0 = 0
+1:0/0/z_index = 42
+1:0/0/y_sort_origin = -8
+2:0/0 = 0
+2:0/0/z_index = 42
+2:0/0/y_sort_origin = -8
+3:0/0 = 0
+3:0/0/z_index = 42
+3:0/0/y_sort_origin = -8
+4:0/0 = 0
+4:0/0/z_index = 42
+4:0/0/y_sort_origin = -8
+5:0/0 = 0
+5:0/0/z_index = 42
+5:0/0/y_sort_origin = -8
+6:0/0 = 0
+6:0/0/z_index = 42
+6:0/0/y_sort_origin = -8
+7:0/0 = 0
+7:0/0/z_index = 42
+7:0/0/y_sort_origin = -8
+8:0/0 = 0
+8:0/0/z_index = 42
+8:0/0/y_sort_origin = -8
+0:1/size_in_atlas = Vector2i(4, 4)
+0:1/0 = 0
+0:1/0/texture_origin = Vector2i(-24, 24)
+0:1/0/z_index = 42
+0:1/0/y_sort_origin = -10
+0:1/0/physics_layer_0/polygon_0/points = PackedVector2Array(8, -12, 44, -12, 44, 0, 8, 0)
+4:1/size_in_atlas = Vector2i(4, 4)
+4:1/0 = 0
+4:1/0/texture_origin = Vector2i(-24, 24)
+4:1/0/z_index = 42
+4:1/0/y_sort_origin = -4
+4:1/0/physics_layer_0/polygon_0/points = PackedVector2Array(20, -8, 32, -8, 32, 0, 20, 0)
+
+[sub_resource type="TileSet" id="TileSet_x7qrf"]
+physics_layer_0/collision_layer = 5
+sources/0 = SubResource("TileSetAtlasSource_8jpek")
+
+[node name="props" type="TileMapLayer" unique_id=1730480489]
+y_sort_enabled = true
+tile_set = SubResource("TileSet_x7qrf")

@@ -1,0 +1,14 @@
+[gd_scene format=3 uid="uid://ddoyj872gpodt"]
+
+[ext_resource type="Texture2D" uid="uid://cynxsyg57mgjk" path="res://assets/visuals/nest_top.png" id="1_3y021"]
+[ext_resource type="Texture2D" uid="uid://d3coj58m06jtm" path="res://assets/visuals/nest_bottom.png" id="2_tm8is"]
+
+[node name="nest" type="Node2D" unique_id=2039773168]
+z_index = 16
+
+[node name="top" type="Sprite2D" parent="." unique_id=1668079368]
+z_index = 2
+texture = ExtResource("1_3y021")
+
+[node name="bottom" type="Sprite2D" parent="." unique_id=884812854]
+texture = ExtResource("2_tm8is")

@@ -1,0 +1,57 @@
+[gd_scene format=3 uid="uid://07brejmq7w66"]
+
+[ext_resource type="Texture2D" uid="uid://nxsqovr67tr6" path="res://assets/visuals/snow_pile_front.png" id="1_epbnq"]
+[ext_resource type="Script" uid="uid://bvxvbde0nfbwp" path="res://scripts/snowpile.gd" id="1_gujk7"]
+[ext_resource type="Texture2D" uid="uid://csxedj1od1eli" path="res://assets/visuals/snow_pile_back.png" id="2_gujk7"]
+[ext_resource type="Texture2D" uid="uid://cydwnxnwf6u7m" path="res://assets/visuals/snow_pile_back_hole.png" id="3_u2dga"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_eh234"]
+atlas = ExtResource("2_gujk7")
+region = Rect2(0, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_x60n0"]
+atlas = ExtResource("3_u2dga")
+region = Rect2(0, 0, 64, 64)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_ogpkr"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_eh234")
+}],
+"loop": 1,
+"name": &"no_hole",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_x60n0")
+}],
+"loop": 1,
+"name": &"yes_hole",
+"speed": 5.0
+}]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_epbnq"]
+size = Vector2(57, 18)
+
+[node name="snowpile" type="StaticBody2D" unique_id=709220069]
+z_index = 39
+collision_layer = 5
+collision_mask = 0
+script = ExtResource("1_gujk7")
+
+[node name="back" type="AnimatedSprite2D" parent="." unique_id=633983970]
+y_sort_enabled = true
+sprite_frames = SubResource("SpriteFrames_ogpkr")
+animation = &"no_hole"
+
+[node name="front" type="Sprite2D" parent="." unique_id=1628617965]
+z_index = 2
+y_sort_enabled = true
+texture = ExtResource("1_epbnq")
+
+[node name="collider" type="CollisionShape2D" parent="." unique_id=151716040]
+z_index = 100
+position = Vector2(2.5, 6)
+shape = SubResource("RectangleShape2D_epbnq")

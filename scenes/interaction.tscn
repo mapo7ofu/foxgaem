@@ -1,0 +1,11 @@
+[gd_scene format=3 uid="uid://bw8ov00dxb6t2"]
+
+[ext_resource type="Script" uid="uid://3mgsl6kanoac" path="res://scripts/interaction.gd" id="1_eqegh"]
+
+[node name="interaction" type="Area2D" unique_id=991427087]
+collision_layer = 0
+collision_mask = 8
+monitorable = false
+script = ExtResource("1_eqegh")
+
+[connection signal="area_entered" from="." to="." method="_on_area_entered"]

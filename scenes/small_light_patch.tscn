@@ -1,0 +1,10 @@
+[gd_scene format=3 uid="uid://mktaf52unw6a"]
+
+[ext_resource type="Texture2D" uid="uid://d07behokqs36k" path="res://assets/visuals/small_light_patch.png" id="1_aqsvj"]
+[ext_resource type="Script" uid="uid://qspj5j37mcoo" path="res://scripts/light_patch.gd" id="2_pyy0r"]
+
+[node name="small_light_patch" type="PointLight2D" unique_id=1815876239]
+energy = 0.4
+texture = ExtResource("1_aqsvj")
+script = ExtResource("2_pyy0r")
+patch_type = "small"

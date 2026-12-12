@@ -1,0 +1,15 @@
+[gd_scene format=3 uid="uid://dqnmpukgpfqqb"]
+
+[ext_resource type="Script" uid="uid://wwmux2hnoya" path="res://scripts/dash_trail.gd" id="1_bgyer"]
+[ext_resource type="Texture2D" uid="uid://cki54v3t57yau" path="res://assets/visuals/dash_trail.png" id="1_xinyi"]
+
+[node name="dash_trail" type="CanvasGroup" unique_id=609566946]
+modulate = Color(0.76931983, 0.7396374, 0.7140793, 1)
+self_modulate = Color(1, 1, 1, 0.5019608)
+z_index = 20
+script = ExtResource("1_bgyer")
+
+[node name="trail_sample" type="Sprite2D" parent="." unique_id=575467732]
+visible = false
+position = Vector2(20, 0)
+texture = ExtResource("1_xinyi")

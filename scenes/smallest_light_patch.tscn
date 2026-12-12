@@ -1,0 +1,7 @@
+[gd_scene format=3 uid="uid://c3cb7bexgpd72"]
+
+[ext_resource type="Texture2D" uid="uid://bjb7h71t3vu0c" path="res://assets/visuals/smallest_light_patch.png" id="1_h5gqa"]
+
+[node name="smallest_light_patch" type="PointLight2D" unique_id=1832158250]
+energy = 0.4
+texture = ExtResource("1_h5gqa")

@@ -1,0 +1,16 @@
+[gd_scene format=3 uid="uid://u8jwwenr58gr"]
+
+[ext_resource type="FontFile" uid="uid://dmceqaof6gbpq" path="res://assets/fonts/yoster.ttf" id="1_2uqk7"]
+
+[node name="label" type="RichTextLabel" unique_id=1142136325]
+z_index = 15
+offset_right = 40.0
+offset_bottom = 40.0
+mouse_filter = 2
+theme_override_fonts/normal_font = ExtResource("1_2uqk7")
+theme_override_font_sizes/normal_font_size = 12
+text = "work in regression"
+fit_content = true
+scroll_active = false
+horizontal_alignment = 1
+vertical_alignment = 1

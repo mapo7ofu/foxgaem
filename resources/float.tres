@@ -1,0 +1,35 @@
+[gd_resource type="ParticleProcessMaterial" format=3 uid="uid://bd45p4f3pxqvy"]
+
+[sub_resource type="Curve" id="Curve_wgmp2"]
+_limits = [0.0, 0.6, 0.0, 1.0]
+_data = [Vector2(0, 0), 0.0, 5.8202205, 0, 0, Vector2(0.12162164, 0.6), 0.0, 0.0, 0, 0, Vector2(1, 0), -1.8745661, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="CurveTexture" id="CurveTexture_ss8re"]
+curve = SubResource("Curve_wgmp2")
+
+[sub_resource type="Curve" id="Curve_unk1r"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), -3.4297757, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="CurveTexture" id="CurveTexture_qlg0r"]
+curve = SubResource("Curve_unk1r")
+
+[resource]
+particle_flag_disable_z = true
+emission_shape = 3
+emission_box_extents = Vector3(0, 3, 1)
+angle_min = 1.0728835e-05
+angle_max = 360.00003
+direction = Vector3(0, -1, 0)
+spread = 180.0
+initial_velocity_min = 8.0
+initial_velocity_max = 16.0
+angular_velocity_min = -20.000015
+angular_velocity_max = 19.999983
+gravity = Vector3(0, -32, 0)
+scale_min = 0.79999995
+scale_max = 1.1999999
+scale_curve = SubResource("CurveTexture_qlg0r")
+alpha_curve = SubResource("CurveTexture_ss8re")
+turbulence_enabled = true

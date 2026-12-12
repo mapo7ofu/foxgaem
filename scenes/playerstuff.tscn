@@ -1,0 +1,318 @@
+[gd_scene format=3 uid="uid://bng5ag2d6dvte"]
+
+[ext_resource type="PackedScene" uid="uid://x23mj0uhwdn8" path="res://scenes/prints.tscn" id="1_xrdit"]
+[ext_resource type="PackedScene" uid="uid://doxaiot8uluau" path="res://scenes/player.tscn" id="2_0fudn"]
+[ext_resource type="PackedScene" uid="uid://boajh1mann6wk" path="res://scenes/camera.tscn" id="3_lhjbx"]
+[ext_resource type="PackedScene" uid="uid://dqnmpukgpfqqb" path="res://scenes/dash_trail.tscn" id="4_phiwa"]
+[ext_resource type="Texture2D" uid="uid://cki54v3t57yau" path="res://assets/visuals/dash_trail.png" id="5_0fudn"]
+[ext_resource type="Texture2D" uid="uid://dykugwl1rkcj0" path="res://assets/visuals/foxgaem_dust_particle.png" id="6_lhjbx"]
+[ext_resource type="Script" uid="uid://clpdnkhqdhjrj" path="res://scripts/dirt_mounds.gd" id="7_jb34g"]
+[ext_resource type="Texture2D" uid="uid://nhn078mqqkyj" path="res://assets/visuals/mounds_sheet.png" id="7_v1n52"]
+[ext_resource type="Texture2D" uid="uid://dx2tq4wxflso3" path="res://assets/visuals/foxgaem_hole_bottom.png" id="8_wu3xy"]
+[ext_resource type="Script" uid="uid://bsunkoplkelpx" path="res://scripts/dirt_holes.gd" id="9_44icl"]
+[ext_resource type="Texture2D" uid="uid://c3yoog0s14qbp" path="res://assets/visuals/foxgaem_hole_top.png" id="9_jb34g"]
+[ext_resource type="Texture2D" uid="uid://bnlwi5ix6cmy6" path="res://assets/visuals/foxgaem_hole_top_top.png" id="12_44icl"]
+
+[sub_resource type="Animation" id="Animation_d2wvv"]
+length = 0.001
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("animator_nodes/boomer:scale")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(1e-05, 1e-05)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("animator_nodes/boomer:self_modulate")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Color(1, 1, 1, 1)]
+}
+
+[sub_resource type="Animation" id="Animation_lhjbx"]
+resource_name = "daschboom"
+length = 0.4
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("animator_nodes/boomer:scale")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.4),
+"transitions": PackedFloat32Array(0.3, 1),
+"update": 0,
+"values": [Vector2(1, 1), Vector2(1.6, 1.6)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("animator_nodes/boomer:self_modulate")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.4),
+"transitions": PackedFloat32Array(0.3, 1),
+"update": 0,
+"values": [Color(1, 1, 1, 0.5019608), Color(1, 1, 1, 0)]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_phiwa"]
+_data = {
+&"RESET": SubResource("Animation_d2wvv"),
+&"daschboom": SubResource("Animation_lhjbx")
+}
+
+[sub_resource type="Curve" id="Curve_phiwa"]
+_limits = [0.0, 0.6, 0.0, 1.0]
+_data = [Vector2(0, 0), 0.0, 5.8202205, 0, 0, Vector2(0.12162164, 0.6), 0.0, 0.0, 0, 0, Vector2(1, 0), -1.8745661, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="CurveTexture" id="CurveTexture_ss8re"]
+curve = SubResource("Curve_phiwa")
+
+[sub_resource type="Curve" id="Curve_8wpdg"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), -3.4297757, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="CurveTexture" id="CurveTexture_qlg0r"]
+curve = SubResource("Curve_8wpdg")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_v1n52"]
+lifetime_randomness = 1.0
+particle_flag_disable_z = true
+emission_shape = 3
+emission_box_extents = Vector3(8, 8, 1)
+angle_min = 1.0728835e-05
+angle_max = 360.00003
+direction = Vector3(0, -1, 0)
+spread = 180.0
+initial_velocity_min = 16.0
+initial_velocity_max = 32.0
+angular_velocity_min = -20.000015
+angular_velocity_max = 19.999983
+gravity = Vector3(0, 8, 0)
+scale_min = 0.79999995
+scale_max = 1.1999999
+scale_curve = SubResource("CurveTexture_qlg0r")
+alpha_curve = SubResource("CurveTexture_ss8re")
+turbulence_enabled = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_44icl"]
+atlas = ExtResource("7_v1n52")
+region = Rect2(0, 16, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_nnw44"]
+atlas = ExtResource("7_v1n52")
+region = Rect2(16, 16, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_y6cec"]
+atlas = ExtResource("7_v1n52")
+region = Rect2(32, 16, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_nlqva"]
+atlas = ExtResource("7_v1n52")
+region = Rect2(48, 16, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_uk8w1"]
+atlas = ExtResource("7_v1n52")
+region = Rect2(64, 16, 16, 16)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_ogpkr"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_44icl")
+}],
+"loop": 1,
+"name": &"mound1",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_nnw44")
+}],
+"loop": 1,
+"name": &"mound2",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_y6cec")
+}],
+"loop": 1,
+"name": &"mound3",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_nlqva")
+}],
+"loop": 1,
+"name": &"mound4",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_uk8w1")
+}],
+"loop": 1,
+"name": &"mound5",
+"speed": 5.0
+}]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1kinn"]
+atlas = ExtResource("7_v1n52")
+region = Rect2(0, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_xqpk7"]
+atlas = ExtResource("7_v1n52")
+region = Rect2(16, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_nu157"]
+atlas = ExtResource("7_v1n52")
+region = Rect2(32, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_mg5mq"]
+atlas = ExtResource("7_v1n52")
+region = Rect2(48, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_h7hhw"]
+atlas = ExtResource("7_v1n52")
+region = Rect2(64, 0, 16, 16)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_ss8re"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_1kinn")
+}],
+"loop": 1,
+"name": &"mound1",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_xqpk7")
+}],
+"loop": 1,
+"name": &"mound2",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_nu157")
+}],
+"loop": 1,
+"name": &"mound3",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_mg5mq")
+}],
+"loop": 1,
+"name": &"mound4",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_h7hhw")
+}],
+"loop": 1,
+"name": &"mound5",
+"speed": 5.0
+}]
+
+[node name="playerstuff" type="Node2D" unique_id=2038125759]
+y_sort_enabled = true
+
+[node name="prints" parent="." unique_id=701128288 instance=ExtResource("1_xrdit")]
+
+[node name="player" parent="." unique_id=997345711 instance=ExtResource("2_0fudn")]
+unique_name_in_owner = true
+
+[node name="camera" parent="." unique_id=632143826 instance=ExtResource("3_lhjbx")]
+
+[node name="animator_nodes" type="Node2D" parent="." unique_id=1546787036]
+y_sort_enabled = true
+
+[node name="boomer" type="Sprite2D" parent="animator_nodes" unique_id=1512833496]
+unique_name_in_owner = true
+modulate = Color(0.76862746, 0.7411765, 0.7137255, 1)
+z_index = 42
+y_sort_enabled = true
+scale = Vector2(1e-05, 1e-05)
+texture = ExtResource("5_0fudn")
+
+[node name="animators" type="Node2D" parent="." unique_id=1162808856]
+
+[node name="dascher" type="AnimationPlayer" parent="animators" unique_id=1118848425]
+unique_name_in_owner = true
+root_node = NodePath("../..")
+libraries/ = SubResource("AnimationLibrary_phiwa")
+
+[node name="dash_trail" parent="." unique_id=609566946 instance=ExtResource("4_phiwa")]
+
+[node name="misc" type="Node2D" parent="." unique_id=1759777789]
+y_sort_enabled = true
+
+[node name="dash_burst" type="GPUParticles2D" parent="misc" unique_id=1681154152]
+unique_name_in_owner = true
+z_index = 10
+y_sort_enabled = true
+emitting = false
+texture = ExtResource("6_lhjbx")
+lifetime = 2.0
+one_shot = true
+explosiveness = 1.0
+randomness = 1.0
+process_material = SubResource("ParticleProcessMaterial_v1n52")
+
+[node name="dirt" type="Node2D" parent="." unique_id=161974685]
+
+[node name="dirt_holes" type="Node2D" parent="dirt" unique_id=1117814198]
+z_index = 31
+y_sort_enabled = true
+script = ExtResource("9_44icl")
+
+[node name="hole_bottom_sample" type="Sprite2D" parent="dirt/dirt_holes" unique_id=1502973219]
+visible = false
+texture = ExtResource("8_wu3xy")
+
+[node name="hole_top_sample" type="Sprite2D" parent="dirt/dirt_holes" unique_id=284549444]
+visible = false
+z_index = 1
+texture = ExtResource("9_jb34g")
+
+[node name="hole_top_top_sample" type="Sprite2D" parent="dirt/dirt_holes" unique_id=2120558757]
+visible = false
+z_index = 2
+texture = ExtResource("12_44icl")
+
+[node name="dirt_mounds" type="Node2D" parent="dirt" unique_id=136808958]
+z_index = 30
+y_sort_enabled = true
+script = ExtResource("7_jb34g")
+
+[node name="mound_bottom_sample" type="AnimatedSprite2D" parent="dirt/dirt_mounds" unique_id=2113247773]
+visible = false
+sprite_frames = SubResource("SpriteFrames_ogpkr")
+animation = &"mound5"
+
+[node name="mound_top_sample" type="AnimatedSprite2D" parent="dirt/dirt_mounds" unique_id=1388977575]
+visible = false
+z_index = 1
+sprite_frames = SubResource("SpriteFrames_ss8re")
+animation = &"mound5"
