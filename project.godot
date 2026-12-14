@@ -18,6 +18,7 @@ config/features=PackedStringArray("4.7", "Forward Plus")
 
 global="*uid://dsaqwbphqv8q1"
 Transition="*uid://cvtmt6qgvmvxs"
+Sound="*uid://d0s653rvo7ah0"
 
 [display]
 
@@ -39,6 +40,8 @@ folder_colors={
 [global_group]
 
 player=""
+dash=""
+pounce=""
 
 [input]
 

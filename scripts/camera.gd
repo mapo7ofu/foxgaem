@@ -15,8 +15,16 @@ func camera_shake(magnitude: float, duration: float):
 
 func _physics_process(delta: float) -> void:
 	if global.camera_locked && player:
-		global_position = player.global_position
-	
+		var max: Vector2 = global.screen_max[global.screen]
+		var min: Vector2 = global.screen_min[global.screen]
+		
+		if player.global_position.x > max.x: global_position.x = max.x
+		elif player.global_position.x < min.x: global_position.x = min.x
+		else: global_position.x = player.global_position.x
+		if player.global_position.y < max.y: global_position.y = max.y
+		elif player.global_position.y > min.y: global_position.y = min.y
+		else: global_position.y = player.global_position.y
+		
 	if shake_timer > 0.0:
 		shake_timer = max(0.0, shake_timer - delta)
 		offset = Vector2(randf_range(-shake_magnitude, shake_magnitude), randf_range(-shake_magnitude, shake_magnitude))

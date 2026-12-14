@@ -1,0 +1,62 @@
+[gd_scene format=3 uid="uid://d0s653rvo7ah0"]
+
+[ext_resource type="AudioStream" uid="uid://b88lxt2ho7q4q" path="res://assets/SFX/driken5482-retro-hurt-2-236675.mp3" id="1_6ymk6"]
+[ext_resource type="AudioStream" uid="uid://fx162haj8jkl" path="res://assets/music/loswin23-bird-chirping-567995.mp3" id="1_ii1ul"]
+[ext_resource type="AudioStream" path="res://assets/SFX/soundreality-gong-boom-644160.mp3" id="2_4lc31"]
+[ext_resource type="AudioStream" uid="uid://3iqelbav2748" path="res://assets/SFX/53439420-retro-zap-sound-01-474786.mp3" id="2_gysf4"]
+[ext_resource type="AudioStream" uid="uid://chmugj2ot24y7" path="res://assets/SFX/digging_sound.mp3" id="5_1bigd"]
+[ext_resource type="AudioStream" uid="uid://66a4aw8j6q51" path="res://assets/SFX/rest.mp3" id="6_wp8wj"]
+[ext_resource type="AudioStream" uid="uid://cpy01riqxtbfe" path="res://assets/SFX/snow.mp3" id="7_wp8wj"]
+[ext_resource type="AudioStream" uid="uid://bokxr1hrk27qf" path="res://assets/SFX/grass.mp3" id="8_bo0qc"]
+[ext_resource type="AudioStream" uid="uid://dr87b7hhbpxq1" path="res://assets/SFX/dash.mp3" id="9_pp7qh"]
+[ext_resource type="AudioStream" uid="uid://bfqfk5cg12opk" path="res://assets/SFX/freesound_community-rock-destroy-6409.mp3" id="10_pth0p"]
+[ext_resource type="AudioStream" uid="uid://dvhblng4kiuo4" path="res://assets/SFX/floraphonic-slime-splatter-1-220262.mp3" id="11_3x8ra"]
+[ext_resource type="AudioStream" uid="uid://ding0k215lyuu" path="res://assets/SFX/soundreality-bell-fx-410608.mp3" id="12_rp3cv"]
+
+[node name="sound" type="Node2D" unique_id=1043514099]
+
+[node name="hit" type="AudioStreamPlayer2D" parent="." unique_id=1133266308]
+stream = ExtResource("1_6ymk6")
+volume_db = 5.0
+
+[node name="hurt" type="AudioStreamPlayer2D" parent="." unique_id=1650051811]
+stream = ExtResource("2_gysf4")
+volume_db = 10.0
+
+[node name="birds" type="AudioStreamPlayer2D" parent="." unique_id=1934083178]
+stream = ExtResource("1_ii1ul")
+volume_db = 10.0
+autoplay = true
+
+[node name="gong" type="AudioStreamPlayer2D" parent="." unique_id=1683200940]
+stream = ExtResource("2_4lc31")
+
+[node name="dig" type="AudioStreamPlayer2D" parent="." unique_id=1619974293]
+stream = ExtResource("5_1bigd")
+volume_db = 5.0
+
+[node name="rest" type="AudioStreamPlayer2D" parent="." unique_id=918105883]
+stream = ExtResource("6_wp8wj")
+
+[node name="snow" type="AudioStreamPlayer2D" parent="." unique_id=1154414938]
+stream = ExtResource("7_wp8wj")
+volume_db = 5.0
+
+[node name="grass" type="AudioStreamPlayer2D" parent="." unique_id=1575996171]
+stream = ExtResource("8_bo0qc")
+volume_db = -10.0
+
+[node name="dash" type="AudioStreamPlayer2D" parent="." unique_id=1179858867]
+stream = ExtResource("9_pp7qh")
+volume_db = 10.0
+pitch_scale = 0.8
+
+[node name="break" type="AudioStreamPlayer2D" parent="." unique_id=2125752138]
+stream = ExtResource("10_pth0p")
+
+[node name="button" type="AudioStreamPlayer2D" parent="." unique_id=1993184917]
+stream = ExtResource("11_3x8ra")
+
+[node name="bells" type="AudioStreamPlayer2D" parent="." unique_id=26999107]
+stream = ExtResource("12_rp3cv")
+volume_db = -5.0

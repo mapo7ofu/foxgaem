@@ -1,0 +1,23 @@
+[gd_resource type="ParticleProcessMaterial" format=3 uid="uid://d11g7vk4pnmxt"]
+
+[sub_resource type="Curve" id="Curve_3wdte"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), -2.3904514, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="CurveTexture" id="CurveTexture_wgmp2"]
+curve = SubResource("Curve_3wdte")
+
+[resource]
+particle_flag_disable_z = true
+emission_shape = 3
+emission_box_extents = Vector3(4, 4, 1)
+direction = Vector3(0, -1, 0)
+initial_velocity_min = 80.0
+initial_velocity_max = 160.0
+angular_velocity_min = -64.000015
+angular_velocity_max = 63.99998
+gravity = Vector3(0, 500, 0)
+damping_max = 30.000002
+alpha_curve = SubResource("CurveTexture_wgmp2")
+sub_emitter_mode = 1
+sub_emitter_frequency = 8.0

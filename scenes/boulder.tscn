@@ -1,0 +1,34 @@
+[gd_scene format=3 uid="uid://dibffct0oqkkq"]
+
+[ext_resource type="Script" uid="uid://dx0wy44pgfgeo" path="res://scripts/boulder.gd" id="1_475t6"]
+[ext_resource type="Texture2D" uid="uid://b3alj63xkjcaw" path="res://assets/visuals/boulder.png" id="2_7lox5"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ss8re"]
+size = Vector2(32, 32)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ogpkr"]
+size = Vector2(32, 32)
+
+[node name="boulder" type="StaticBody2D" unique_id=1935480545]
+z_index = 42
+y_sort_enabled = true
+collision_layer = 5
+collision_mask = 0
+script = ExtResource("1_475t6")
+
+[node name="hitbox" type="Area2D" parent="." unique_id=476069803]
+collision_layer = 0
+collision_mask = 16
+monitorable = false
+
+[node name="hb_collider" type="CollisionShape2D" parent="hitbox" unique_id=1145957814]
+shape = SubResource("RectangleShape2D_ss8re")
+
+[node name="collider" type="CollisionShape2D" parent="." unique_id=960423632]
+z_index = 100
+shape = SubResource("RectangleShape2D_ogpkr")
+
+[node name="sprite" type="Sprite2D" parent="." unique_id=532303278]
+texture = ExtResource("2_7lox5")
+
+[connection signal="area_entered" from="hitbox" to="." method="_on_hitbox_area_entered"]

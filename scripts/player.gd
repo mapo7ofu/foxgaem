@@ -24,6 +24,17 @@ extends CharacterBody2D
 @onready var claw_slash: AnimatedSprite2D = $claw_slash
 @onready var snow_burst: GPUParticles2D = $particles/snow_burst
 @onready var shake_container: Node2D = $shake_container
+@onready var claw_hurtbox: Area2D = $claw_hurtbox
+@onready var hurtbox_collider: CollisionShape2D = $claw_hurtbox/hurtbox_collider
+@onready var dash_hurtbox_collider: CollisionShape2D = $dash_hurtbox/dash_hurtbox_collider
+@onready var pounce_hurtbox_collider: CollisionShape2D = $pounce_hurtbox/pounce_hurtbox_collider
+@onready var hitbox: Area2D = $hitbox
+@onready var hitbox_collider: CollisionShape2D = $hitbox/hitbox_collider
+@onready var testlabel: RichTextLabel = $testlabel
+@onready var hit_sprite: Sprite2D = $shake_container/squash_container/hit_sprite
+@onready var sparkburst: GPUParticles2D = $particles/sparkburst
+@onready var boulder_shatter: GPUParticles2D = $particles/boulder_shatter
+@onready var charger: AnimationPlayer = $charger
 
 @export var tail_y_offset: float = 0.0
 
@@ -69,32 +80,135 @@ var snowpile_exit_chance: int = 3
 
 var action_including_left_and_right: bool = false
 
+var pounce_hurtbox_timer: float = 0.0
+
+var invincible: bool = false
+var override_invincibility: bool = false
+var is_hit: bool = false
+
+var charge_timer: float = 0.0
+
+func acquire_claw() -> void:
+	charge('claw')
+
+func acquire_dash() -> void:
+	charge('dash')
+
+func charge(skill: String) -> void:
+	var charge_time: float = 3.4
+	charge_timer = charge_time
+	var charge_speed: float = 0.6
+	while charge_timer > 0.0:
+		charger.play('charge', -1, charge_speed)
+		Sound.get_node('dash').pitch_scale = randf_range(min(0.8 * charge_speed * 0.8, 2.0), min(1.2 * charge_speed * 0.8, 2.4))
+		Sound.get_node('dash').playing = true
+		await charger.animation_finished
+		charge_speed *= 1.2
+	charger.play('big_charge')
+	Sound.get_node('bells').pitch_scale = randf_range(0.8, 1.2)
+	Sound.get_node('bells').playing = true
+	Transition.acquire_skill(skill)
+	waiting_for_action = true
+	while waiting_for_action:
+		await wait(0.04)
+	Transition.remove_skiller()
+	await wait(2.0)
+	if skill == 'claw': global.claw_unlocked = true
+	elif skill == 'dash': global.dash_unlocked = true
+	elif skill == 'pounce': global.pounce_unlocked = true
+	global.skill_appear.emit(skill)
+	set_player_freeze(false)
+	global.block_player_abilities = false
+
 func _ready() -> void:
 	global.set_player_freeze.connect(set_player_freeze)
 	global.move_to_nest.connect(move_to_nest)
+	global.respawn.connect(respawn)
+	global.boulder_shatter_at.connect(boulder_shatter_at)
+	global.acquire_claw.connect(acquire_claw)
+	global.acquire_dash.connect(acquire_dash)
 	basic_config()
+	
+	if global.is_player_destination:
+		global.is_player_destination = false
+		global_position = global.player_destination_pos
+		body.flip_h = global.player_destination_flip
+		if body.flip_h:
+			tail.position.x = -153.0
+			global.tail_target_target_position = Vector2(20, 8)
+		else:
+			tail.position.x = -167.0
+			global.tail_target_target_position = Vector2(-20, 8)
+		Transition.screen_open()
+		set_player_freeze(false)
+		global.block_player_abilities = false
+	else:
+		if global.is_respawn:
+			global.player_in_death_anim = false
+			tail.position.x = -167.0
+			global.tail_target_target_position = Vector2(-20, 8)
+			body.play('rest')
+			tail.visible = false
+			await wait(2.4)
+			global.is_respawn = true
+			set_player_freeze(true)
+			global.block_player_abilities = true
+			Sound.get_node('birds').playing = true
+			nest_endstuff(true, true, false)
+		else: 
+			global.is_respawn = true
+			set_player_freeze(true)
+			global.block_player_abilities = true
+			nest_endstuff(true, false, true)
+
+func boulder_shatter_at(pos: Vector2):
+	var new_shatterer: GPUParticles2D = boulder_shatter.duplicate(0)
+	add_child(new_shatterer)
+	new_shatterer.global_position = pos
+	new_shatterer.emitting = true
+	new_shatterer.finished.connect(queueSomethingFree.bind(new_shatterer))
+
+func respawn() -> void:
+	get_tree().change_scene_to_file(global.screen_to_path[global.latest_respawn_screen])
+	global.screen = global.latest_respawn_screen
 
 func nest_stuff() -> void:
 	await move_to(global.nest_pos, 'none')
 	await wait(0.8)
 	Transition.nest_transition_close()
 	await wait(1.4)
-	bob()
+	if global.finalnest:
+		nest_endstuff(false, false, false, true)
+	else:
+		nest_endstuff(false, false, false, false)
+
+func nest_endstuff(skip_wait: bool = false, already_open: bool = false, skip_sound: bool = false, is_final_nest: bool = false) -> void:
 	var flipper: bool = body.flip_h
-	body.flip_h = false
-	body.play('rest')
-	tail.visible = false
-	#until anim finished
-	await wait(1.6)
-	await wait(2.0)
-	Transition.nest_transition_open()
-	await wait(1.4)
+	if !already_open:
+		bob()
+		body.flip_h = false
+		body.play('rest')
+		if !skip_sound:
+			Sound.get_node('rest').pitch_scale = randf_range(0.8, 1.2)
+			Sound.get_node('rest').playing = true
+		tail.visible = false
+		if is_final_nest: return
+		#until anim finished
+		if skip_wait: await wait(1.0)
+		if !skip_wait:
+			await wait(1.6)
+		global.restore_health.emit()
+		if !skip_wait:
+			await wait(2.0)
+		Transition.nest_transition_open()
+		await wait(1.4)
 	waiting_for_action = true
 	while waiting_for_action:
 		await wait(0.01)
-	bob()
 	body.flip_h = flipper
+	bob()
 	body.play('loaf')
+	Sound.get_node('rest').playing = true
 	tail.visible = true
 	await wait(1.0)
 	Transition.nest_transition_fully_open()
@@ -103,7 +217,7 @@ func nest_stuff() -> void:
 
 func move_to(pos: Vector2, specific_flip: Variant = 'none') -> void:
 	var original_offset: Vector2 = pos - self.global_position
-	var offset_vec: float
+	var offset_vec: float 
 	var offset_dir: float
 	#for x
 	offset_vec = pos.x - self.global_position.x 	
@@ -148,6 +262,7 @@ func snowburst() -> void:
 	new_snow_burst.finished.connect(queueSomethingFree.bind(new_snow_burst))
 
 func snowpile_stuff() -> void:
+	global.player_snowy = true
 	await move_to(global.nest_pos, false)
 	await wait(0.8)
 	pouncer.play('snow_pounce')
@@ -155,6 +270,26 @@ func snowpile_stuff() -> void:
 	global.player_in_snow = true
 	global.into_snow.emit()
 	snowburst()
+	Sound.get_node('snow').playing = true
+	if global.pounce_unlocked:
+		snowpile_endstuff()
+	else:
+		await wait(1.6)
+		Sound.get_node('bells').pitch_scale = randf_range(0.8, 1.2)
+		Sound.get_node('bells').playing = true
+		Transition.acquire_skill('pounce')
+		waiting_for_action = true
+		while waiting_for_action:
+			await wait(0.04)
+		Transition.remove_skiller()
+		await wait(2.0)
+		global.pounce_unlocked = true
+		global.skill_appear.emit('pounce')
+		global.acquire_pounce.emit()
+		await wait(1.0)
+		snowpile_endstuff()
+
+func snowpile_endstuff() -> void:
 	var iteration: int = 0
 	while true:
 		await wait(0.2)
@@ -168,9 +303,11 @@ func snowpile_stuff() -> void:
 		else:
 			shake(2.0, 0.04)
 	pouncer.play("unsnow_pounce")
+	Sound.get_node('snow').playing = true
 	global.player_in_snow = false
 	snowburst()
 	await pouncer.animation_finished
+	global.player_snowy = false
 	set_player_freeze(false)
 	global.block_player_abilities = false
 
@@ -188,6 +325,7 @@ func wait(t: float) -> void:
 	await get_tree().create_timer(t).timeout
 
 func set_player_freeze(state: bool) -> void:
+	if !state && global.player_in_death_anim: return
 	global.freeze_input = state
 	if state:
 		global.player_dir = Vector2.ZERO
@@ -244,6 +382,8 @@ func take_a_stride(overstep: bool = false) -> void:
 		body.play('stride' + str(stride_frame))
 	else:
 		body.play('loaf')
+	Sound.get_node('grass').pitch_scale = randf_range(0.8, 1.2)
+	Sound.get_node('grass').playing = true
 
 func cooldown_timers(delta: float) -> void:
 	if !global.player_in_claw: global.claw_cooldown_timer = max(0.0, global.claw_cooldown_timer - delta)
@@ -272,11 +412,21 @@ func timers(delta: float) -> void:
 		sneeze_timer = 0
 	
 	cooldown_timers(delta)
+	
+	if pounce_hurtbox_timer > 0.0:
+		pounce_hurtbox_timer = max(0.0, pounce_hurtbox_timer - delta)
+		if pounce_hurtbox_timer == 0.0:
+			pounce_hurtbox_collider.disabled = true
+	
+	if global.dash_time > 0.0:
+		global.dash_time = max(0.0, global.dash_time - delta)
+	global.dash_ratio = (0.17 - global.dash_time) / 0.17
 
 func animations() -> void:
 	if global.player_in_dash: body.play('dash')
 	if global.player_dir.x > 0:
 		body.flip_h = false
+		hit_sprite.flip_h = false
 		tail.position.x = -167.0
 		walk_trail.position = Vector2(-8.0, 8.0)
 		sprint_trail.position = Vector2(-8.0, 8.0)
@@ -284,6 +434,7 @@ func animations() -> void:
 		global.tail_target_target_position = Vector2(-20, 8)
 	elif global.player_dir.x < 0:
 		body.flip_h = true
+		hit_sprite.flip_h = true
 		tail.position.x = -153.0
 		walk_trail.position = Vector2(8.0, 8.0)
 		sprint_trail.position = Vector2(8.0, 8.0)
@@ -354,6 +505,23 @@ func misc_config(delta: float):
 		shake_container.position.x = randi_range(-shake_magnitude, shake_magnitude)
 	else:
 		shake_container.position.x = 0.0
+	
+	if global.player_underground || global.player_in_dash || global.player_in_pounce:
+		invincible = true
+	else:
+		invincible = false
+	if invincible || override_invincibility || global.player_snowy: hitbox_collider.disabled = true
+	else: hitbox_collider.disabled = false
+	
+	if is_hit: hit_sprite.visible = true; body.visible = false
+	else:
+		hit_sprite.visible = false
+		if !global.player_underground:
+			body.visible = true
+	global.player_flip = body.flip_h
+	
+	if charge_timer > 0.0:
+		charge_timer = max(charge_timer - delta, 0.0)
 
 func check_for_input() -> void:
 	var clawing: bool = false
@@ -395,6 +563,8 @@ func slash_config(dir: Vector2, pos: Vector2) -> void:
 	claw_slash.flip_h = body.flip_h
 	if dir.x == 0: claw_slash.flip_h = false
 	claw_slash.play('claw')
+	claw_hurtbox.position = dir.normalized() * Vector2(28.0, 28.0) / 2
+	claw_hurtbox.global_rotation_degrees = claw_slash.global_rotation_degrees
 
 func fetch_slash_pos(dir: Vector2) -> Vector2:
 	var offset_vec: Vector2 = Vector2(36.0, 32.0)
@@ -414,9 +584,15 @@ func fetch_slash_pos(dir: Vector2) -> Vector2:
 
 func claw() -> void:
 	var dir: Vector2 = global.player_constant_dir
-	if global.player_in_pounce || global.player_underground || global.player_in_dash || global.player_in_claw || global.claw_cooldown_timer > 0.0 || global.in_options || global.block_player_abilities: return
+	if global.player_in_pounce || global.player_underground || global.player_in_dash || global.player_in_claw || global.claw_cooldown_timer > 0.0 || global.in_options || global.block_player_abilities || !global.claw_unlocked: return
 	
+	global.claw_dir = dir
 	global.leave_trail.emit()
+	
+	hurtbox_collider.disabled = false
+	
+	Sound.get_node('dash').pitch_scale = randf_range(1.0, 1.2)
+	Sound.get_node('dash').playing = true
 	
 	var slash_pos: Vector2 = fetch_slash_pos(dir)
 	slash_config(dir, slash_pos)
@@ -435,14 +611,14 @@ func claw() -> void:
 		velocity = vel * 260.0
 		for i in range(4):
 			await wait(0.01)
-			velocity *= 0.9
+			velocity *= 0.84
 	else:
 		velocity = vel * 340.0
 		for i in range(4):
 			await wait(0.01)
-			velocity *= 0.9
 	
-	await wait(0.06)
+			velocity *= 0.88
+	hurtbox_collider.disabled = true
 	
 	set_player_freeze(false)
 	global.player_in_claw = false
@@ -453,9 +629,13 @@ func claw() -> void:
 	after_dash_period = false
 
 func dash() -> void:
-	if global.player_in_dash or global.player_in_pounce or global.player_underground or global.player_in_claw || global.dash_cooldown_timer > 0.0 || global.in_options || global.block_player_abilities: return
+	if global.player_in_dash or global.player_in_pounce or global.player_underground or global.player_in_claw || global.dash_cooldown_timer > 0.0 || global.in_options || global.block_player_abilities || !global.dash_unlocked: return
 	
+	global.dash_dir = global.player_constant_dir
 	global.dash_cooldown_timer = global.DASHCOOLDOWN
+	global.dashstart.emit()
+	
+	dash_hurtbox_collider.disabled = false
 	
 	set_player_freeze(true)
 	global.player_in_dash = true
@@ -464,6 +644,8 @@ func dash() -> void:
 	velocity = vel * 600.0
 	body.play('dash')
 	squasher.stop(); squasher.play('dash')
+	Sound.get_node('dash').pitch_scale = randf_range(0.8, 1.0)
+	Sound.get_node('dash').playing = true
 	
 	var new_burst: GPUParticles2D = dash_burst.duplicate(0)
 	add_child(new_burst)
@@ -473,12 +655,17 @@ func dash() -> void:
 	daschboom()
 	dash_dust.emitting = true
 	
+	global.dash_time = 0.17
+	global.dash_ratio = 0.0
+	
 	for i in range(8):
 		await wait(0.01)
 		velocity *= 0.9
 	
 	pounce_in_dash = false
 	await wait(0.08)
+	
+	dash_hurtbox_collider.disabled = true
 	if pounce_in_dash: return
 	
 	set_player_freeze(false)
@@ -504,7 +691,7 @@ func backToLoaf() -> void:
 func pounce() -> void:
 	var dir: Vector2 = global.player_constant_dir
 	var input_dir: Vector2 = global.player_input
-	if global.player_in_pounce or global.player_underground or global.player_in_claw || global.pounce_cooldown_timer > 0 || global.in_options || global.block_player_abilities: return
+	if global.player_in_pounce or global.player_underground or global.player_in_claw || global.pounce_cooldown_timer > 0 || global.in_options || global.block_player_abilities || !global.pounce_unlocked: return
 	
 	global.pounce_cooldown_timer = global.POUNCECOOLDOWN
 	
@@ -518,6 +705,9 @@ func pounce() -> void:
 	pouncer.play("pounce")
 	await wait(0.11)
 	
+	Sound.get_node('rest').pitch_scale = randf_range(1.2, 1.6)
+	Sound.get_node('rest').playing = true
+	
 	var new_burst: GPUParticles2D = dash_burst.duplicate(0)
 	add_child(new_burst)
 	new_burst.emitting = true
@@ -526,6 +716,15 @@ func pounce() -> void:
 	velocity = input_dir * 40.0
 	global.remove_decel = true
 	await pouncer.animation_finished
+	
+	dash_hurtbox_collider.disabled = false
+	pounce_hurtbox_collider.disabled = false
+	pounce_hurtbox_timer = 0.1
+	
+	Sound.get_node('hurt').pitch_scale = randf_range(0.8, 1.2)
+	Sound.get_node('hurt').playing = true
+	Sound.get_node('dig').playing = true
+	
 	var new_dirt_burst: GPUParticles2D = dirt_burst.duplicate(0)
 	add_child(new_dirt_burst)
 	new_dirt_burst.emitting = true
@@ -538,7 +737,6 @@ func pounce() -> void:
 	global.create_dirt_hole.emit(true)
 	collider.disabled = true
 	dig_collider.disabled = false
-	set_collision_layer_value(1, false)
 	set_collision_layer_value(7, false)
 	set_collision_mask_value(1, false)
 	set_collision_mask_value(2, true)
@@ -561,13 +759,20 @@ func unpounce() -> void:
 	global.player_underground = false
 	set_player_freeze(true)
 	
+	dash_hurtbox_collider.disabled = true
+	pounce_hurtbox_collider.disabled = false
+	pounce_hurtbox_timer = 0.1
+	
+	Sound.get_node('hurt').pitch_scale = randf_range(0.8, 1.2)
+	Sound.get_node('hurt').playing = true
+	Sound.get_node('dig').playing = false
+	
 	pouncer.play('unpounce')
 	global.player_in_pounce = true
 	velocity = dir * 40.0
 	global.remove_decel = true
 	collider.disabled = false
 	dig_collider.disabled = true
-	set_collision_layer_value(1, true)
 	set_collision_layer_value(7, true)
 	set_collision_mask_value(1, true)
 	set_collision_mask_value(2, false)
@@ -579,6 +784,10 @@ func unpounce() -> void:
 	new_dirt_burst.finished.connect(queueSomethingFree.bind(new_dirt_burst))
 	
 	await pouncer.animation_finished
+	
+	Sound.get_node('rest').pitch_scale = randf_range(1.2, 1.6)
+	Sound.get_node('rest').playing = true
+	
 	global.player_in_pounce = false
 	global.remove_decel = false
 	ACCEL = 1000.0
@@ -600,6 +809,8 @@ func _physics_process(delta: float) -> void:
 	
 	misc_config(delta)
 	move_and_slide()
+	
+	#testlabel.text = str(invincible)
 
 func _on_dig_limiter_timeout() -> void:
 	if dig_area.get_overlapping_bodies():
@@ -608,3 +819,44 @@ func _on_dig_limiter_timeout() -> void:
 
 func _on_interactor_timer_timeout() -> void:
 	interactor_collider.disabled = true
+
+func hit(area: Area2D) -> void:
+	var offset_to_hurtbox: Vector2 = area.global_position - self.global_position
+	var direction_to_hurtbox: Vector2 = offset_to_hurtbox.normalized()
+	
+	var new_burst: GPUParticles2D = sparkburst.duplicate(0)
+	add_child(new_burst)
+	new_burst.emitting = true
+	new_burst.finished.connect(queueSomethingFree.bind(new_burst))
+	
+	is_hit = true
+	override_invincibility = true
+	global.freeze_frame(0.02)
+	global.camera_shake.emit(2.0, 0.1)
+	set_player_freeze(true)
+	if global.player_health > 1:
+		Sound.get_node('hurt').pitch_scale = randf_range(0.8, 1.2)
+		Sound.get_node('hurt').playing = true
+		global.remove_health.emit()
+		self.velocity = -direction_to_hurtbox * 300.0
+		await wait(0.05)
+		is_hit = false
+		await wait(0.1)
+		set_player_freeze(false)
+		override_invincibility = false
+	else:
+		Sound.get_node('hit').pitch_scale = randf_range(0.8, 1.2)
+		Sound.get_node('hit').playing = true
+		Sound.get_node('birds').playing = false
+		global.player_in_death_anim = true
+		global.block_player_abilities = true
+		global.remove_health.emit()
+		tail.visible = false
+		die()
+
+func die() -> void:
+	global.die.emit()
+	Transition.deathscreen()
+
+func _on_hitbox_area_entered(area: Area2D) -> void:
+	hit(area)

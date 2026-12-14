@@ -22,11 +22,28 @@ var bubble_tweens: Dictionary = {}
 #if option isn't in option_to_callable it's (probably) in close_options
 var option_to_callable: Dictionary = {
 	'nest': Callable(self, 'move_to_nest'),
+	'button': Callable(self, 'button'),
+	'claw': Callable(self, 'claw'),
+	'dash': Callable(self, 'dash'),
 	}
 var close_options: Array = ['close']
 
+func claw(bubble_tag: String) -> void:
+	remove_speechbubble(bubble_tag, false)
+	global.acquire_claw.emit()
+
+func dash(bubble_tag: String) -> void:
+	remove_speechbubble(bubble_tag, false)
+	global.acquire_dash.emit()
+
+func button(bubble_tag: String) -> void:
+	remove_speechbubble(bubble_tag, false)
+	global.button.emit()
+
 func move_to_nest(bubble_tag: String):
 	remove_speechbubble(bubble_tag, false)
+	if global.nest_screen < 1000:
+		global.latest_respawn_screen = global.nest_screen
 	global.move_to_nest.emit()
 
 func fetch_tween(tag: String) -> Tween:
@@ -232,6 +249,7 @@ func update_option_value(tag: String) -> void:
 			bubble_option_select[tag] -= 1
 
 func fetch_option_extension_string(tag: String, selected_option: int = 0) -> String:
+	if !bubble_options[tag].keys(): return ''
 	if selected_option == 0:
 		return '[fill]' + bubble_options[tag].keys()[0] + '< ' + bubble_options[tag].keys()[1] + '[/fill]'
 	else:
@@ -257,9 +275,9 @@ func update_option_display(tag: String) -> void:
 	if text_after != text_prior: bob(tag); global.able_to_continue = true
 
 func update_selection(tag: String) -> void:
-	if bubble_options[tag] == {}: return
-	update_option_value(tag)
-	update_option_display(tag)
+	if bubble_options[tag]:
+		update_option_value(tag)
+		update_option_display(tag)
 
 func disappear(tag: String) -> void:
 	var squasher_tween: Tween = fetch_tween(tag)

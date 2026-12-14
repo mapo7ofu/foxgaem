@@ -1,0 +1,94 @@
+[gd_scene format=3 uid="uid://b13rftbmr8fyk"]
+
+[ext_resource type="Script" uid="uid://bmrpinu3e8hda" path="res://scripts/enemy_lobber.gd" id="1_uupyr"]
+[ext_resource type="Texture2D" uid="uid://iro8scb1vlat" path="res://assets/visuals/treespirit_lob.png" id="2_tkmcl"]
+[ext_resource type="Material" uid="uid://d11g7vk4pnmxt" path="res://resources/enemy_lobber.tres" id="2_wjji6"]
+[ext_resource type="Texture2D" uid="uid://cecqbp825gls1" path="res://assets/visuals/ranger_lob.png" id="3_fqjvb"]
+[ext_resource type="Texture2D" uid="uid://dykugwl1rkcj0" path="res://assets/visuals/foxgaem_dust_particle.png" id="5_oyxqw"]
+
+[sub_resource type="Curve" id="Curve_3wdte"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), -2.3904514, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="CurveTexture" id="CurveTexture_wgmp2"]
+curve = SubResource("Curve_3wdte")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_m1uj2"]
+particle_flag_disable_z = true
+emission_shape = 3
+emission_box_extents = Vector3(4, 4, 1)
+direction = Vector3(0, -1, 0)
+initial_velocity_min = 80.0
+initial_velocity_max = 160.0
+angular_velocity_min = -64.000015
+angular_velocity_max = 63.99998
+gravity = Vector3(0, 500, 0)
+damping_max = 30.000002
+alpha_curve = SubResource("CurveTexture_wgmp2")
+sub_emitter_mode = 1
+sub_emitter_frequency = 8.0
+
+[sub_resource type="Curve" id="Curve_wgmp2"]
+_limits = [0.0, 0.6, 0.0, 1.0]
+_data = [Vector2(0, 0), 0.0, 5.8202205, 0, 0, Vector2(0.12162164, 0.6), 0.0, 0.0, 0, 0, Vector2(1, 0), -1.8745661, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="CurveTexture" id="CurveTexture_ss8re"]
+curve = SubResource("Curve_wgmp2")
+
+[sub_resource type="Curve" id="Curve_unk1r"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), -3.4297757, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="CurveTexture" id="CurveTexture_qlg0r"]
+curve = SubResource("Curve_unk1r")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_aejsj"]
+particle_flag_disable_z = true
+emission_shape = 3
+emission_box_extents = Vector3(0, 3, 1)
+angle_min = 1.0728835e-05
+angle_max = 360.00003
+direction = Vector3(0, -1, 0)
+spread = 180.0
+initial_velocity_min = 8.0
+initial_velocity_max = 16.0
+angular_velocity_min = -20.000015
+angular_velocity_max = 19.999983
+gravity = Vector3(0, -32, 0)
+scale_min = 0.79999995
+scale_max = 1.1999999
+scale_curve = SubResource("CurveTexture_qlg0r")
+alpha_curve = SubResource("CurveTexture_ss8re")
+turbulence_enabled = true
+
+[node name="enemy_lobber" type="Node2D" unique_id=963759618]
+z_index = 100
+script = ExtResource("1_uupyr")
+
+[node name="treespirit_lobber" type="GPUParticles2D" parent="." unique_id=1296809443]
+self_modulate = Color(0.6378432, 0.6378432, 0.63784313, 1)
+emitting = false
+amount = 1
+texture = ExtResource("2_tkmcl")
+lifetime = 3.0
+one_shot = true
+explosiveness = 1.0
+process_material = ExtResource("2_wjji6")
+
+[node name="ranger_lobber" type="GPUParticles2D" parent="." unique_id=1740164116]
+modulate = Color(0.6392157, 0.6392157, 0.6392157, 1)
+emitting = false
+amount = 1
+texture = ExtResource("3_fqjvb")
+lifetime = 3.0
+one_shot = true
+explosiveness = 1.0
+process_material = SubResource("ParticleProcessMaterial_m1uj2")
+
+[node name="duster" type="GPUParticles2D" parent="." unique_id=1991156548]
+z_index = -1
+emitting = false
+amount = 6
+texture = ExtResource("5_oyxqw")
+process_material = SubResource("ParticleProcessMaterial_aejsj")

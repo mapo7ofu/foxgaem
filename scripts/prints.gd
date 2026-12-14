@@ -33,10 +33,12 @@ func leave_print() -> void:
 	new_print.visible = true
 	new_underprint.visible = true
 	
-	await get_tree().create_timer(print_duration * randf_range(0.8, 1.2)).timeout
+	if get_tree():
+		await get_tree().create_timer(print_duration * randf_range(0.8, 1.2)).timeout
 	for i in range(40):
 		new_print.modulate.a -= 0.025
 		new_underprint.modulate.a -= 0.025
-		await get_tree().create_timer(0.01).timeout
+		if get_tree():
+			await get_tree().create_timer(0.01).timeout
 	new_print.queue_free()
 	new_underprint.queue_free()
